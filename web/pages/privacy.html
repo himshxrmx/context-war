@@ -8,7 +8,7 @@
 <p>The service is designed for fictional cases. Do not enter real names, roll numbers, grades or any other information about real people.</p>
 
 <h2>What we process</h2>
-<p>When you run a review, the case you submit (the case ID, the question and the document text) is sent to our server on Amazon Web Services in the US East (N. Virginia) region. The server passes the question and documents to a language model on Amazon Bedrock to produce the analysis, and returns the result to your browser. The model is called through a United States cross-region profile, so AWS may run it in any of its US regions.</p>
+<p>This site is served through Vercel, which passes each request to our server and returns the response. When you run a review, the case you submit (the case ID, the question and the document text) travels through Vercel to our server on Amazon Web Services in the US East (N. Virginia) region. The server passes the question and documents to a language model on Amazon Bedrock to produce the analysis, and returns the result to your browser. The model is called through a United States cross-region profile, so AWS may run it in any of its US regions.</p>
 <p>Amazon states on its <a href="https://aws.amazon.com/bedrock/security-compliance/" rel="noopener">Amazon Bedrock security and privacy page</a> that customer data is not shared with model providers and is not used to improve the base models. Bedrock model invocation logging, which would store requests and responses, is not turned on for this service.</p>
 
 <h2>What we keep</h2>
@@ -16,6 +16,7 @@
   <li>We do not store the question or the document text after the response is sent.</li>
   <li>For each review the server writes one log line to Amazon CloudWatch Logs with the time, a request ID, the case ID you supplied, the decision, the cited document IDs, the processing time and the website origin of the request. AWS Lambda adds its standard execution records (start, end, duration and memory used). Question and document text are never logged.</li>
   <li>These log lines are deleted automatically after 14 days.</li>
+  <li>Vercel records standard request metadata for the site, such as the time, the path requested and the response status, and keeps it under its own retention policy. Request bodies are not part of these records.</li>
 </ul>
 
 <h2>What stays in your browser</h2>
@@ -33,4 +34,4 @@
 <p>If this policy changes, the effective date above will change with it.</p>
 
 <h2>Contact</h2>
-<p>For questions about this policy, contact the Context War team through the project's public source repository listed in the hackathon submission.</p>
+<p>For questions about this policy, open an issue on the project's public source repository at <a href="https://github.com/himshxrmx/context-war/issues" rel="noopener">github.com/himshxrmx/context-war</a>.</p>

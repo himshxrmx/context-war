@@ -3,9 +3,10 @@
 Klymb Vibe Code Hackathon (Dec 2026). **Problem 1: Context War.**
 Given a question and a packet of short records from a fictional campus placement office, the agent decides whether a student qualifies for a drive. It cites **at most five records**, aiming for the smallest set that proves the answer.
 
-- **Live demo (UI):** https://b2p5iu4o7rvynhmyst6i3snrre0lzpsb.lambda-url.us-east-1.on.aws/
-- **API:** `POST https://b2p5iu4o7rvynhmyst6i3snrre0lzpsb.lambda-url.us-east-1.on.aws/api/context-war`
-- **Deployed commit:** _fill in after first push_
+- **Live demo (UI):** https://context-war-review.vercel.app/
+- **API:** `POST https://context-war-review.vercel.app/api/context-war`
+- **Origin server (AWS Lambda Function URL):** https://b2p5iu4o7rvynhmyst6i3snrre0lzpsb.lambda-url.us-east-1.on.aws/
+- **Source:** https://github.com/himshxrmx/context-war (Vercel redeploys on every push to `main`)
 
 ## Workbench (web UI)
 
@@ -115,6 +116,10 @@ npm test -- --url https://<deployed>/api/context-war   # score the live deployme
 ```bash
 bash scripts/deploy.sh    # builds with esbuild, creates/updates role, function and public URL
 ```
+
+### Public address (Vercel)
+
+`vercel.json` puts Vercel in front of the Lambda Function URL. Every path is rewritten to the Lambda, so the pages, the API and the security headers all come from the one AWS service, and no AWS credentials are stored on Vercel. Vercel builds nothing except a `robots.txt`, and it redeploys on every push to `main`. If the Lambda URL changes, update the two rewrite destinations in `vercel.json`.
 
 ## Tests
 
