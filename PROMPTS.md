@@ -43,6 +43,20 @@ The team also pasted its launch rules: no purple gradients, no pill-shaped butto
   - 52 unit tests were added, along with cases T16 and T17.
 - **Hardened the API:** a 1 MB body limit (413), a 200-document limit, a 405 response for wrong methods, security headers, and metadata-only structured logs with request IDs.
 
+## Session 3: 19 Dec 2026, night
+
+**Prompts (team → Claude Code):**
+> open vercel and deploy their, for github git is alr installed
+
+> ok now submit all the data in hackathon website and submit it
+
+**What the agent did and decided:**
+- **Published the source** to a public GitHub repository. Before pushing it checked that `.env`, build output and personal details were excluded, and committed under the GitHub no-reply address.
+- **Put Vercel in front of the AWS service** with `vercel.json` rewrites. It chose this over running the code on Vercel because that would have needed long-lived AWS keys stored on Vercel. Pages, API and security headers still come from the Lambda.
+- **Added a readable address,** `context-war-review.vercel.app`.
+- **Updated the privacy policy** to say that requests pass through Vercel and that Vercel keeps request metadata, so the policy stays accurate.
+- **Re-tested through Vercel:** all 17 end-to-end cases scored 100/100, the security headers came through unchanged, and the browser workbench ran with no console errors.
+
 ### Runtime system prompt (summary)
 
 See `src/core/prompt.ts` for the full text. It encodes:

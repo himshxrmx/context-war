@@ -7,6 +7,7 @@ Given a question and a packet of short records from a fictional campus placement
 - **API:** `POST https://context-war-review.vercel.app/api/context-war`
 - **Origin server (AWS Lambda Function URL):** https://b2p5iu4o7rvynhmyst6i3snrre0lzpsb.lambda-url.us-east-1.on.aws/
 - **Source:** https://github.com/himshxrmx/context-war (Vercel redeploys on every push to `main`)
+- **Deployed commit:** `11e3354`. The Lambda runs this commit's code. Later commits that change only documentation do not alter the running service.
 
 ## Workbench (web UI)
 
