@@ -1,0 +1,27 @@
+{
+  "name": "context-war",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Klymb Vibe Code Hackathon - Problem 1: Context War. Minimal-evidence eligibility agent.",
+  "scripts": {
+    "dev": "node scripts/embed.mjs && esbuild src/server.ts --bundle --platform=node --target=node22 --format=esm --packages=external --outfile=dist/server.mjs && node dist/server.mjs",
+    "test": "tsx tests/run.ts",
+    "build": "node scripts/embed.mjs && esbuild src/handler.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/index.js",
+    "typecheck": "node scripts/embed.mjs && tsc --noEmit",
+    "embed": "node scripts/embed.mjs",
+    "test:unit": "tsx tests/unit.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/bedrock-sdk": "^0.36.0",
+    "@anthropic-ai/sdk": "^0.137.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1194.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

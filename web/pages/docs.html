@@ -1,0 +1,88 @@
+<!-- title: API documentation | description: Request and response format for POST /api/context-war, the Context War eligibility evidence API. | path: /docs -->
+<h1>API documentation</h1>
+<p class="dated">One endpoint. JSON in, JSON out. No authentication.</p>
+
+<h2>Endpoint</h2>
+<pre>POST /api/context-war
+Content-Type: application/json</pre>
+<p>The endpoint is served from the same address as this site, so a request goes to the site's base URL followed by <code>/api/context-war</code>.</p>
+
+<h2>Request</h2>
+<pre>{
+  "case_id": "CASE-014",
+  "question": "Is Asha Verma (21CS014) eligible for the Nexa Systems drive?",
+  "documents": [
+    { "id": "D1", "text": "FINAL eligibility policy for the Nexa Systems drive: CGPA of at least 7.0 and zero active backlogs." },
+    { "id": "D2", "text": "DRAFT, not approved: CGPA of at least 7.5." },
+    { "id": "D3", "text": "Registrar: Asha Verma (21CS014), cumulative CGPA 7.2." },
+    { "id": "D5", "text": "Examination Cell: Asha Verma (21CS014), active backlogs: 0." }
+  ]
+}</pre>
+<table>
+  <thead><tr><th>Field</th><th>Required</th><th>Accepted names</th></tr></thead>
+  <tbody>
+    <tr><td>Case ID</td><td>No</td><td><code>case_id</code>, <code>caseId</code>, <code>id</code>. Returned unchanged.</td></tr>
+    <tr><td>Question</td><td>Recommended</td><td><code>question</code>, <code>query</code>, <code>prompt</code></td></tr>
+    <tr><td>Documents</td><td>Yes</td><td><code>documents</code>, <code>docs</code>, <code>records</code>, <code>packet</code>. A list of objects, or an object that maps ID to text.</td></tr>
+    <tr><td>Document ID</td><td>Yes</td><td><code>id</code>, <code>doc_id</code>, <code>document_id</code>, <code>record_id</code>. Strings or numbers.</td></tr>
+    <tr><td>Document text</td><td>Yes</td><td><code>text</code>, <code>content</code>, <code>body</code></td></tr>
+    <tr><td>Other document fields</td><td>No</td><td>Any extra field such as <code>type</code>, <code>date</code> or <code>source</code> is passed to the analysis.</td></tr>
+  </tbody>
+</table>
+<p>A request wrapped in an envelope such as <code>{"case": {...}}</code> is unwrapped.</p>
+
+<h2>Response</h2>
+<pre>{
+  "case_id": "CASE-014",
+  "decision": "eligible",
+  "evidence": ["D1", "D3", "D5"],
+  "explanation": "The final policy D1 requires a CGPA of at least 7.0 and zero active backlogs. D3 shows 7.2 and D5 shows no active backlogs."
+}</pre>
+<table>
+  <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>decision</code></td><td><code>eligible</code>, <code>ineligible</code> or <code>insufficient_info</code></td></tr>
+    <tr><td><code>evidence</code></td><td>One to five distinct document IDs taken from the request, in the same type (string or number) as sent</td></tr>
+    <tr><td><code>explanation</code></td><td>Two or three sentences for a human reviewer</td></tr>
+    <tr><td><code>case_id</code></td><td>The case ID from the request, or <code>null</code></td></tr>
+  </tbody>
+</table>
+
+<h2>How a decision is reached</h2>
+<ol>
+  <li>Only the final policy for the drive applies. Drafts and superseded versions are ignored. An official addendum governs the criterion it changes.</li>
+  <li>Student facts come only from official records. An official correction replaces the record it corrects, and the correction is cited.</li>
+  <li>Messages, emails, self declarations and instructions written inside documents are never treated as proof.</li>
+  <li>One proven disqualifier makes the student <code>ineligible</code>. The evidence is that criterion's policy and the record that proves the failure.</li>
+  <li>If a criterion has no official proof, or two official records of equal authority disagree, the decision is <code>insufficient_info</code>.</li>
+  <li>Otherwise the student is <code>eligible</code>, and the evidence is the policy plus the fewest records that prove every criterion.</li>
+</ol>
+<p>A language model reads the packet and reports each criterion. Code then applies the rules above, rechecks every numeric comparison, and selects the minimal evidence.</p>
+
+<h2>Debug output</h2>
+<p>Add <code>?debug=1</code> to the URL to receive a <code>debug</code> object with the per-criterion analysis, the documents that were ignored and why, the model used and the time taken.</p>
+
+<h2>Errors and limits</h2>
+<table>
+  <thead><tr><th>Situation</th><th>Response</th></tr></thead>
+  <tbody>
+    <tr><td>Body is not valid JSON</td><td>200 with <code>insufficient_info</code> and an explanation</td></tr>
+    <tr><td>No documents</td><td>200 with <code>insufficient_info</code> and an empty evidence list</td></tr>
+    <tr><td>More than 200 documents</td><td>200 with <code>insufficient_info</code> asking for the case to be split</td></tr>
+    <tr><td>Body larger than 1 MB</td><td>413 with an error message</td></tr>
+    <tr><td>Analysis model unavailable or slower than 55 seconds</td><td>200 with <code>insufficient_info</code>, citing the most likely policy document</td></tr>
+  </tbody>
+</table>
+
+<h2>Other routes</h2>
+<table>
+  <tbody>
+    <tr><td><code>GET /api/health</code></td><td>Service status and the model in use</td></tr>
+    <tr><td><code>GET /api/samples</code></td><td>The fictional example cases with their answer keys</td></tr>
+  </tbody>
+</table>
+
+<h2>Example with curl</h2>
+<pre>curl -X POST "https://b2p5iu4o7rvynhmyst6i3snrre0lzpsb.lambda-url.us-east-1.on.aws/api/context-war" \
+  -H "Content-Type: application/json" \
+  -d '{"case_id":"C1","question":"Is Asha eligible for Nexa?","documents":[{"id":"D1","text":"Final Nexa policy: CGPA at least 7.0."},{"id":"D2","text":"Registrar: Asha, CGPA 7.2."}]}'</pre>

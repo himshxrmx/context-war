@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo skip install",
+  "buildCommand": "node -e \"require('fs').mkdirSync('vercel-out',{recursive:true});require('fs').writeFileSync('vercel-out/robots.txt','User-agent: *\\nAllow: /\\n')\"",
+  "outputDirectory": "vercel-out",
+  "rewrites": [
+    { "source": "/", "destination": "https://b2p5iu4o7rvynhmyst6i3snrre0lzpsb.lambda-url.us-east-1.on.aws/" },
+    { "source": "/:path*", "destination": "https://b2p5iu4o7rvynhmyst6i3snrre0lzpsb.lambda-url.us-east-1.on.aws/:path*" }
+  ]
+}

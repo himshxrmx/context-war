@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context War · Eligibility evidence review</title>
+<meta name="description" content="Checks whether a student qualifies for a placement drive from a packet of policies, records and corrections, and cites the smallest set of documents that proves the answer.">
+<meta name="theme-color" content="#0f4c5c">
+<meta property="og:title" content="Context War · Eligibility evidence review">
+<meta property="og:description" content="Paste or upload a case packet. Get a decision and at most five documents that prove it.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="22" height="22">Context War <small>Evidence review</small></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/" aria-current="page">Workbench</a>
+      <a href="/docs">API</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <h1>Eligibility review</h1>
+      <p>Enter the question and the document packet for one student. The agent applies the final policy, official records and corrections, ignores drafts and unverified claims, and cites at most five documents. Use fictional data only.</p>
+    </div>
+    <div class="row">
+      <label for="example" class="visually-hidden">Load an example case</label>
+      <select id="example" class="select-auto">
+        <option value="">Load an example case</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="workbench">
+    <!-- ================= INPUT ================= -->
+    <section class="panel" aria-labelledby="case-title">
+      <div class="panel-head">
+        <h2 id="case-title">Case</h2>
+        <div class="seg" role="tablist" aria-label="Input method">
+          <button role="tab" id="tab-form" aria-controls="view-form" aria-selected="true">Form</button>
+          <button role="tab" id="tab-json" aria-controls="view-json" aria-selected="false">JSON</button>
+          <button role="tab" id="tab-import" aria-controls="view-import" aria-selected="false">Import file</button>
+        </div>
+      </div>
+
+      <!-- Form view -->
+      <div class="panel-body" id="view-form" role="tabpanel" aria-labelledby="tab-form">
+        <div id="form-notice" class="notice ok mb-14" role="status" hidden></div>
+        <div class="row row-top">
+          <div class="field field-id">
+            <label for="case-id">Case ID <span class="hint">optional</span></label>
+            <input type="text" id="case-id" autocomplete="off" spellcheck="false" placeholder="e.g. CASE-014">
+          </div>
+          <div class="field grow field-flush">
+            <label for="question">Question</label>
+            <textarea id="question" rows="2" placeholder="Is Asha Verma (21CS014) eligible for the Nexa Systems drive?"></textarea>
+          </div>
+        </div>
+
+        <div class="docs-head">
+          <h3>Documents</h3>
+          <span class="count" id="doc-count">0 documents</span>
+          <div class="end">
+            <button class="btn btn-small" id="open-bulk" type="button">Paste many</button>
+            <button class="btn btn-small" id="add-doc" type="button">Add document</button>
+          </div>
+        </div>
+
+        <div class="bulk" id="bulk" hidden>
+          <label for="bulk-text">Paste documents</label>
+          <p class="hint hint-block">Either one document per line starting with its ID, such as <code>D4: Registrar record ...</code>, or documents separated by a blank line. Documents without an ID are numbered after the existing ones.</p>
+          <textarea id="bulk-text" spellcheck="false"></textarea>
+          <div class="row mt-10">
+            <label class="check"><input type="checkbox" id="bulk-replace"> Replace current documents</label>
+            <span class="grow"></span>
+            <button class="btn btn-small btn-text" id="bulk-cancel" type="button">Cancel</button>
+            <button class="btn btn-small btn-primary" id="bulk-add" type="button">Add documents</button>
+          </div>
+        </div>
+
+        <div class="doc-list" id="doc-list"></div>
+      </div>
+
+      <!-- JSON view -->
+      <div class="panel-body" id="view-json" role="tabpanel" aria-labelledby="tab-json" hidden>
+        <label for="json-text">Request body <span class="hint">sent as is to <code>POST /api/context-war</code></span></label>
+        <textarea id="json-text" class="json-editor" spellcheck="false"></textarea>
+        <div class="row mt-10">
+          <span class="hint" id="json-status"></span>
+          <span class="grow"></span>
+          <button class="btn btn-small" id="json-format" type="button">Format</button>
+          <button class="btn btn-small btn-primary" id="json-apply" type="button">Apply to form</button>
+        </div>
+      </div>
+
+      <!-- Import view -->
+      <div class="panel-body" id="view-import" role="tabpanel" aria-labelledby="tab-import" hidden>
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="file" accept=".json,.csv,.txt,.md,application/json,text/csv,text/plain" class="visually-hidden">
+          <button class="btn" type="button" id="choose-file">Choose a file</button>
+          <p>or drop it here. Files are read in your browser; nothing is uploaded until you run a review. Up to 2 MB.</p>
+        </div>
+        <div id="import-status" class="notice mt-12" hidden></div>
+        <ul class="formats">
+          <li><b>.json</b> One case <code>{"question", "documents": [...]}</code>, a list of documents, or a list of cases. A list of cases opens batch mode.</li>
+          <li><b>.csv</b> One document per row with columns <code>id</code> and <code>text</code>, and optionally <code>type</code>. The first row must be the header.</li>
+          <li><b>.txt</b> Same rules as Paste many: <code>D1: text</code> per line, or blocks separated by blank lines.</li>
+        </ul>
+        <div class="row mt-14">
+          <button class="btn btn-small" type="button" id="load-all-examples">Run all example cases as a batch</button>
+        </div>
+      </div>
+
+      <div class="panel-foot">
+        <ul class="errors" id="errors" hidden></ul>
+        <button class="btn btn-primary" id="run" type="button">Run review</button>
+        <button class="btn btn-text" id="clear" type="button">Clear case</button>
+        <span class="kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs the review</span>
+      </div>
+    </section>
+
+    <!-- ================= OUTPUT ================= -->
+    <div class="stack" id="output">
+      <section class="panel" aria-labelledby="result-title">
+        <div class="panel-head"><h2 id="result-title">Result</h2><div class="end" id="result-head-actions"></div></div>
+        <div class="panel-body" id="result" aria-live="polite">
+          <div class="empty-state">
+            No review yet.
+            <ol>
+              <li>Load an example case or type your own question and documents.</li>
+              <li>Press Run review.</li>
+              <li>The decision, the cited documents and the check of each policy criterion appear here.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="criteria-title" id="criteria-panel" hidden>
+        <div class="panel-head"><h2 id="criteria-title">Criteria check</h2></div>
+        <div class="table-wrap" id="criteria"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="docs-title" id="docs-panel" hidden>
+        <div class="panel-head">
+          <h2 id="docs-title">Documents</h2>
+          <div class="end legend"><span class="l-cited">Cited</span><span class="l-ignored">Ignored, with the reason</span></div>
+        </div>
+        <div class="panel-body"><div class="doc-view" id="doc-view"></div></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span>Context War, an entry to the Klymb Vibe Code Hackathon 2026</span>
+    <a href="/docs">API documentation</a>
+    <a href="/privacy">Privacy policy</a>
+    <a href="/terms">Terms and conditions</a>
+    <span class="spacer">All example data is fictional</span>
+  </div>
+</footer>
+</body>
+</html>
